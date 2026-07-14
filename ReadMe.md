@@ -83,16 +83,164 @@ ___
                           requestConfig.RequestConfig Interface                                                       
 ```
 
-### requestConfig.RequestConfig Interface
-> - Contract every configuration class promises
-> - Polymorphism { apply(FilterConfig), apply(LogConfig) }
-```java 
-public interface requestConfig.RequestConfig {
-    void apply(RequestSpecBuilder builder);
-}
+## Section-3: Heart of RestAssured Framework (RequestSpecBuilder)
+
+### Table of Contents
+- Architecture Overview
+- Framework Execution Flow
+- Design Goals
+- Core Components
+  - RequestConfig
+  - BaseUriConfig
+  - ApiRequestSpecBuilder
+  - RequestSpecificationFactory
+  - TestBase
+- Design Patterns
+- SOLID Principles
+- Framework Layers
+- Advantages
+- Current Package Responsibilities
+- Future Enhancements
+
+
+### Architecture Overview
+
+> - decouple HTTP request configuration
+> - centralize request chaining {given().baseUri().header().contentType()} using builder based architecture
+> - Keep test classes independent of request-building logic
+
+
+```text
+Execution Flow:
+
+                                TestBase
+                                    │
+                                    ▼
+                                RequestSpecificationFactory (C) {factory pattern}
+                                    │
+                                    ▼
+                                ApiRequestSpecBuilder (C) {builder pattern}
+                                    │
+                                    ▼
+                                RequestConfig (I) Implementations {strategy pattern}
+                                (BaseUriConfig (C), ContentTypeConfig (C), ...)
+                                    │
+                                    ▼
+                                RequestSpecBuilder (REST Assured)
+                                    │
+                                    ▼
+                                RequestSpecification
+                                    │
+                                    ▼
+                                given().spec(requestSpecification)
 ```
 
-### requestConfig.BaseUriConfig
+### 1. RequestConfig (Interface)
+> common contract for every request configuration
+
+```java
+// apply() Functional Interface
+public interface RequestConfig { void apply(RequestSpecBuilder builder); }
+```
+
+### 2. RequestConfigClass
+> Configures request params {BaseUri (uri, path), headers (x-for, auth)}
+> - Example: BaseUriConfig 
+
+- Method Overriding
+    ```java
+    public final class BaseUriConfig implements RequestConfig{
+        
+        @Override
+        public void apply(RequestSpecBuilder builder) {
+    
+            Objects.requireNonNull(builder, "RequestSpecBuilder cannot be null");
+            builder.setBaseUri(baseUri);
+    
+            if (!basePath.isEmpty()) {
+                builder.setBasePath(basePath);
+            }
+        }
+    } 
+    ```
+
+
+- Constructor Overloading
+    ```java
+    public BaseUriConfig(String baseUri) {
+            this(baseUri, null);
+        }
+        
+    
+    public BaseUriConfig(String baseUri, String basePath) {
+    
+        this.baseUri = Objects.requireNonNull(baseUri, "Base URI cannot be null").trim();
+        this.basePath = basePath == null ? "" : basePath.trim();
+    }
+    ```
+
+### 3. ApiRequestSpecBuilder
+> - framework wrapper around REST Assured's RequestSpecBuilder
+> - Fluent API and Configuration ordering
+
+- Collect configurations
+    ```java
+    public ApiRequestSpecBuilder add(RequestConfig configuration) {
+
+            configurations.add(Objects.requireNonNull(configuration, "Configuration cannot be null"));
+            return this;
+        }
+  ```
+
+- Execute configurations and Return RequestSpecification object
+    ```java
+  public RequestSpecification build() {
+
+            RequestSpecBuilder builder = new RequestSpecBuilder();
+            configurations.forEach(config -> config.apply(builder));
+            return builder.build();
+        }
+   ```
+
+### 4. RequestSpecificationFactory
+> - Creates reusable RequestSpecification objects (uri, headers, ssl, proxy) in base class
+> - different spec methods belong to different testng annotations
+
+- Assemble required configurations
+    ```java
+  public static RequestSpecification defaultSpec() {
+
+        ConfigManager config = ConfigManager.getInstance();
+        ApiRequestSpecBuilder builder = new ApiRequestSpecBuilder();
+
+        builder.add(new BaseUriConfig(config.getProperty("base.uri")));
+
+        builder.add(new ContentTypeConfig(ContentType.JSON, ContentType.JSON));
+
+        return builder.build();
+    } 
+    ```
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
