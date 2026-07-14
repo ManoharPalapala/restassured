@@ -1,0 +1,31 @@
+package builder;
+
+import io.restassured.builder.RequestSpecBuilder;
+import io.restassured.specification.RequestSpecification;
+import requestConfig.RequestConfig;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+
+public final class ApiRequestSpecBuilder {
+
+        private final List<RequestConfig> configurations;
+
+        public ApiRequestSpecBuilder() {
+            this.configurations = new ArrayList<>();
+        }
+
+        public ApiRequestSpecBuilder add(RequestConfig configuration) {
+
+            configurations.add(Objects.requireNonNull(configuration, "Configuration cannot be null"));
+            return this;
+        }
+
+        public RequestSpecification build() {
+
+            RequestSpecBuilder builder = new RequestSpecBuilder();
+            configurations.forEach(config -> config.apply(builder));
+            return builder.build();
+        }
+}

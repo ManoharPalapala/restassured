@@ -1,195 +1,98 @@
-
-# ConfigManager
-
-> **Purpose:** A Singleton utility that loads `config.properties` once and and provides a centralized way to access configuration values throughout the framework.
-
+## config.ConfigManager
+### Singleton: (Configuration Management, Logging, Resource Management, Caching)
+> *restricts a class to a single instance and provides a global access point to it*
 ---
+- #### Eager initialization: (instance is created at the time of class loading)
 
-## Architecture
+```java 
+import config.ConfigManager;
 
-```text
- config.properties
-        │
-        ▼
- ConfigManager (Singleton)
-        │
-        ▼
- getProp("key")
-        │
-        ▼
- Any Class in Framework
+private static final ConfigManager instance = new ConfigManager();
 ```
 
----
-
-## Working Principle
-
-* Loads `config.properties` only once during application startup.
-* Stores all properties in memory using `Properties`.
-* Exposes a single global instance via `getInstance()`.
-* Any class can retrieve configuration values using `getProp(key)`.
-* Prevents repeated file reads and duplicate object creation.
-
----
-
-
-### Singleton
-
-```text
-ConfigManager
-      │
-Load Once
-      │
- ┌────┼────┐
- │    │    │
-Test Test Test
+- #### lazy initialization: (instance is created only when it is needed)
+```java 
+// in getInstance() --> global access point
+if (instance == null) { instance = new LazySingleton(); }
 ```
 
-✔ Faster startup
-✔ Lower memory usage
-✔ Centralized configuration
+- #### Thread-Safe Singleton: (only one thread can create the instance at a time)
 
----
+```java 
+import config.ConfigManager;
 
-## Where is it Used?
+public static synchronized ConfigManager getInstance() { ...}
+```
 
-* API Client
-* WebDriver Factory
-* Database Utility
-* Authentication Manager
-* Test Data Loader
-
-Instead of hardcoding values:
-
+### Note:
+inner static helper class to create the instance, ensuring thread safety without synchronization.
 ```java
-ConfigManager.getInstance().getProp("baseUrl");
+private static class SingletonHelper { private static final BillPughSingleton INSTANCE = new BillPughSingleton(); }
 ```
+___
+## DTO
+### Builder: (Immutable DTO, DB Query Builders, Response Wrappers, Request Construction)
+> *allows for constructing complex objects step by step, separating the construction process from the object's creation*
+
+| Component | Responsibility                         | Short Snippet                                                                        |
+|-----------|----------------------------------------|--------------------------------------------------------------------------------------|
+| **Product** | Object to be created (`RequestDTO`)    | ```public class LoginRequest { }```                                                  |
+| **Builder** | Collects object data step-by-step      | ```public static class Builder { }```                                                |
+| **Fluent Method** | Sets field value and returns `this`    | ```public Builder username(String username) ;this.username = username;return this;}``` |
+| **`build()`** | Validates and creates the final object | ```public LoginRequest build() ;return new LoginRequest(this);}```                   |
+| **Private Constructor** | Restricts direct object creation       | ```private LoginRequest(Builder builder) { }```                                      |
+| **`builder()`** | Entry point to the Builder             | ```public static Builder builder() ;return new Builder();}```                        |
 
 ---
 
-## Key Design Decisions
+### Lombok & Jackson Annotations Cheat Sheet
 
-| Feature             | Why?                                  |
-| ------------------- |---------------------------------------|
-| Singleton           | Single source of configuration        |
-| Private Constructor | Prevent external instantiation        |
-| Properties          | Native Java support for key-value configuration |
-| Try-with-Resources  | Automatic resource cleanup with Runtime Exception      |
+| Annotation | Purpose                                              | Generated / Effect |
+|------------|------------------------------------------------------|--------------------|
+| `@Data` | Generates boilerplate code                           | `@Getter`, `@Setter`, `equals()`, `hashCode()`, `toString()`, `@RequiredArgsConstructor` |
+| `@Builder` | Implements Builder Pattern                           | `builder()`, Builder class, fluent methods, `build()`  |
+| `@AllArgsConstructor` | Generates constructor with all fields (Serialization) | `Class(field1, field2...)` |
+| `@NoArgsConstructor` | Generates no-argument constructor (De-Serialization) | `Class()` |
+| `@JsonIgnoreProperties(ignoreUnknown = true)` | Ignores unknown JSON properties during deserialization | Prevents `UnrecognizedPropertyException` |
+| `@JsonProperty("field")` | Maps Java field to JSON property                     | Supports different JSON and Java names |
 
+### Note:
+> @Data provides @Setters which makes fields mutable in request Dto, so use @Value (Immutable class (final fields, getters, constructor, equals(), hashCode(), toString()))
+___
 
----
-
-# DTO (Data Transfer Objects)
-
-> **Purpose:** DTOs act as the **contract** between your automation framework and REST APIs. They **encapsulate request payloads and response bodies**, eliminating manual JSON construction and parsing.
-
----
-
-## Architecture
-
+## RequestSpecBuilder
 ```text
-                REST API
-                   │
-        ┌──────────┴──────────┐
-        │                     │
-        ▼                     ▼
- TokenRequest          TokenResponse
-(Request Payload)     (Response Payload)
-        │                     ▲
-        └──────────┬──────────┘
-                   │
-          RestAssuredClient
-                   │
-             Test Classes
+                                Headers
+                                   │
+                                  SSL
+                                   │           
+                                Timeout
+                                   │
+                                Logging
+                                   │
+                                Filters
+                                   │
+                              Content Type
+                                   │
+                                Base URI
+                                   ^
+                           builder.ApiRequestSpecBuilder
+                                   ^
+                           RequestSpecification
+                                   ^
+                          requestConfig.RequestConfig Interface                                                       
 ```
 
----
-
-# Relationship Between Classes
-
-```text
-TokenRequest
-      │
-      │ Serialize
-      ▼
- REST API
-      ▲
-      │ Deserialize
-      │
-TokenResponse
-```
----
-
-# Where Are They Used?
-
-Typical flow inside an automation framework
-
-```text
-Test Class
-     │
-     ▼
-Build TokenRequest
-     │
-     ▼
-RestAssuredClient
-     │
-     ▼
-OAuth API
-     │
-     ▼
-TokenResponse
-     │
-     ▼
-Assertions / Reuse Token
+### requestConfig.RequestConfig Interface
+> - Contract every configuration class promises
+> - Polymorphism { apply(FilterConfig), apply(LogConfig) }
+```java 
+public interface requestConfig.RequestConfig {
+    void apply(RequestSpecBuilder builder);
+}
 ```
 
----
-
-# Best Example
-
-```java
-// RequestDTO
-TokenRequest request = TokenRequest.builder()
-        .grantType("client_credentials")
-        .clientId(config.getProp("clientId"))
-        .clientSecret(config.getProp("clientSecret"))
-        .build();
-
-// RestAssuredClient
-client.withBody(request)
-      .post("/oauth2/token");
+### requestConfig.BaseUriConfig
 
 
-//ResponseDTO
-TokenResponse response =
-client.getResponseBody(TokenResponse.class);
 
-String accessToken = response.getAccessToken();
-```
----
-
-# Why Use DTOs?
-
-| Benefit         | Description                                 |
-| --------------- |---------------------------------------------|
-| Type Safety     | Avoids raw JSON manipulation                |
-| Readability     | Java objects are easier to understand       |
-| Maintainability | API changes are isolated to DTOs            |
-| Reusability     | Same DTO can be used across multiple tests  |
-| Serialization   | Java → JSON automatically    **(Request)**  |
-| Deserialization | JSON → Java automatically    **(Response)** |
-
----
-
-# Key Annotations
-
-| Annotation                                    | Purpose                                                           |
-| --------------------------------------------- |-------------------------------------------------------------------|
-| `@Data`                                       | Generates getters, setters, equals, hashCode, toString            |
-| `@Builder`                                    | Implements Builder Pattern                                        |
-| `@NoArgsConstructor`                          | Required by Jackson during deserialization                        |
-| `@AllArgsConstructor`                         | Creates parameterized constructor                                 |
-| `@JsonProperty`                               | Maps Java fields to JSON keys     (naming convention - json/java) |
-| `@JsonIgnoreProperties(ignoreUnknown = true)` | Ignores unexpected response fields (missed speicifying in the dto) |
-
----
