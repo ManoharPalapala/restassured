@@ -220,6 +220,23 @@ public interface RequestConfig { void apply(RequestSpecBuilder builder); }
         return builder.build();
     } 
     ```
+15/7/2026 (added below files)
+- requestConfig
+  - HeaderConfig
+  - BasicAuthConfig
+  - BearerAuthConfig
+  - LoggingConfig
+  - FilterConfig
+
+- requestSpecificationfactory
+  - loginSpec
+  - userSpec
+
+## Section 4: RestClient
+> - execution engine of the framework
+> - encapsulates all REST Assured HTTP methods and provides a single point for executing API requests
+
+## Section 5: Services
 
 
 

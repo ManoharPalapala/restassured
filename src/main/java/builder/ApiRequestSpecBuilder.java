@@ -18,14 +18,20 @@ public final class ApiRequestSpecBuilder {
 
         public ApiRequestSpecBuilder add(RequestConfig configuration) {
 
-            configurations.add(Objects.requireNonNull(configuration, "Configuration cannot be null"));
+            configurations.add(Objects.requireNonNull(configuration, "Request Configuration cannot be null"));
             return this;
         }
 
         public RequestSpecification build() {
 
             RequestSpecBuilder builder = new RequestSpecBuilder();
-            configurations.forEach(config -> config.apply(builder));
+
+//            System.out.println("Configurations : " + configurations.size());
+            configurations.forEach(config -> {
+//                System.out.println(config.getClass().getSimpleName());
+                config.apply(builder);
+            });
+
             return builder.build();
         }
 }

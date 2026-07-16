@@ -1,5 +1,6 @@
 package base;
 
+import client.RestClient;
 import factory.RequestSpecificationFactory;
 import io.restassured.RestAssured;
 import io.restassured.response.Response;
@@ -20,7 +21,8 @@ public abstract class TestBase {
     public static void main(String[] args) {
         requestSpecification = RequestSpecificationFactory.defaultSpec();
 
-        Response res = RestAssured.given().spec(requestSpecification).log().all().when().get("/api");
-        Assert.assertEquals(res.getStatusCode(), 200);
+        Response res = RestClient.getInstance().get(requestSpecification, "/api");
+        System.out.println(res.statusCode());
+
     }
 }
