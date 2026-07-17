@@ -1,6 +1,7 @@
 package base;
 
 import client.RestClient;
+import constant.AuthEndpoint;
 import factory.RequestSpecificationFactory;
 import io.restassured.RestAssured;
 import io.restassured.response.Response;
@@ -21,7 +22,7 @@ public abstract class TestBase {
     public static void main(String[] args) {
         requestSpecification = RequestSpecificationFactory.defaultSpec();
 
-        Response res = RestClient.getInstance().get(requestSpecification, "/api");
+        Response res = RestClient.getInstance().get(requestSpecification, AuthEndpoint.LOGIN);
         System.out.println(res.statusCode());
 
     }

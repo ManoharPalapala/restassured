@@ -5,7 +5,7 @@ import io.restassured.filter.log.LogDetail;
 import io.restassured.filter.log.RequestLoggingFilter;
 import io.restassured.filter.log.ResponseLoggingFilter;
 
-public class LoggingConfig implements RequestConfig{
+public final class LoggingConfig implements RequestConfig{
 
     @Override
     public void apply(RequestSpecBuilder builder) {

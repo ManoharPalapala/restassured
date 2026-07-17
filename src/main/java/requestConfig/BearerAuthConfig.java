@@ -4,7 +4,7 @@ import io.restassured.builder.RequestSpecBuilder;
 
 import java.util.Objects;
 
-public class BearerAuthConfig implements RequestConfig{
+public final class BearerAuthConfig implements RequestConfig{
 
     private final String token;
 

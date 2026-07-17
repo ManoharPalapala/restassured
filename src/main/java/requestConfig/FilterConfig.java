@@ -6,7 +6,7 @@ import io.restassured.filter.Filter;
 import java.util.List;
 import java.util.Objects;
 
-public class FilterConfig implements RequestConfig{
+public final class FilterConfig implements RequestConfig{
 
     private final List<Filter> filters;
 

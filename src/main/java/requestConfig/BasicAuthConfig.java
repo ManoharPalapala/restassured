@@ -5,7 +5,7 @@ import io.restassured.builder.RequestSpecBuilder;
 
 import java.util.Objects;
 
-public class BasicAuthConfig implements RequestConfig{
+public final class BasicAuthConfig implements RequestConfig{
 
     private final String username;
     private final String password;

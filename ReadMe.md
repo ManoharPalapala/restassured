@@ -83,7 +83,7 @@ ___
                           requestConfig.RequestConfig Interface                                                       
 ```
 
-## Section-3: Heart of RestAssured Framework (RequestSpecBuilder)
+## Section-3: RequestSpecBuilder & RequestSpecification (How should the request be configured)
 
 ### Table of Contents
 - Architecture Overview
@@ -164,8 +164,8 @@ public interface RequestConfig { void apply(RequestSpecBuilder builder); }
     } 
     ```
 
-
-- Constructor Overloading
+s
+- Constructor Overloading (Method Overloading)
     ```java
     public BaseUriConfig(String baseUri) {
             this(baseUri, null);
@@ -232,15 +232,68 @@ public interface RequestConfig { void apply(RequestSpecBuilder builder); }
   - loginSpec
   - userSpec
 
-## Section 4: RestClient
+## Section 4: RestClient (How should the request be executed)
 > - execution engine of the framework
 > - encapsulates all REST Assured HTTP methods and provides a single point for executing API requests
+> - Serialize request bodies & Return Response objects
 
-## Section 5: Services
+```java
+public Response // returns response
+        post // encapsulate http methods
+        (RequestSpecification specification // accepts pre-configured req spec
+                     , String endpoint, Object body) {
+
+        return RestAssured
+                .given()                           //   --
+                .spec(validate(specification))     //  serialize
+                .body(body)                        //  request
+                .when()                            //  --
+                .post(endpoint);
+    }
+```
 
 
+## Section 5: Services (What business operation is being performed)
 
+> - represents business operations of an API
+> - Build request DTOs & Deserialize responses into DTOs
+> - Select the correct RequestSpecification
+> - Invoke RestClient
+    
+```java
+private final RestClient client = RestClient.getInstance(); // invoke restClient
+// login - business operation
+    public TokenResponse login(TokenRequest request) {
 
+        Response response = client.post(
+                RequestSpecificationFactory.loginSpec(), // correct requestSpec from ApiClient Wrapper
+                LOGIN_ENDPOINT,
+                request                               // build request
+        );
+        return response.as(TokenResponse.class);      // deserialize response
+    }
+```
+
+## Section 6: Endpoints
+> - centralizes every API endpoint used by the framework
+> - privatize class so no other class can extend
+> - privatize constructor and throw error if any class tries to create object.
+
+## Section 7: Session Manager
+> - stores runtime session information that needs to be shared across multiple API requests
+```java
+ private SessionManager() {
+        throw new AssertionError("Utility class cannot be instantiated.");
+    }
+
+    private static final ThreadLocal<String> ACCESS_TOKEN = new ThreadLocal<>();
+
+    public static void setAccessToken(String token) {ACCESS_TOKEN.set(token);}
+
+    public static String getAccessToken() {return ACCESS_TOKEN.get();}
+
+    public static void clearToken() {ACCESS_TOKEN.remove();}
+```
 
 
 
