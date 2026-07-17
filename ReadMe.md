@@ -21,7 +21,7 @@ if (instance == null) { instance = new LazySingleton(); }
 ```java 
 import config.ConfigManager;
 
-public static synchronized ConfigManager getInstance() { ...}
+public static synchronized ConfigManager getInstance() { return new ConfigManager();}
 ```
 
 ### Note:
@@ -85,25 +85,7 @@ ___
 
 ## Section-3: RequestSpecBuilder & RequestSpecification (How should the request be configured)
 
-### Table of Contents
-- Architecture Overview
-- Framework Execution Flow
-- Design Goals
-- Core Components
-  - RequestConfig
-  - BaseUriConfig
-  - ApiRequestSpecBuilder
-  - RequestSpecificationFactory
-  - TestBase
-- Design Patterns
-- SOLID Principles
-- Framework Layers
-- Advantages
-- Current Package Responsibilities
-- Future Enhancements
-
-
-### Architecture Overview
+### Overview
 
 > - decouple HTTP request configuration
 > - centralize request chaining {given().baseUri().header().contentType()} using builder based architecture
@@ -164,7 +146,6 @@ public interface RequestConfig { void apply(RequestSpecBuilder builder); }
     } 
     ```
 
-s
 - Constructor Overloading (Method Overloading)
     ```java
     public BaseUriConfig(String baseUri) {
@@ -203,8 +184,7 @@ s
    ```
 
 ### 4. RequestSpecificationFactory
-> - Creates reusable RequestSpecification objects (uri, headers, ssl, proxy) in base class
-> - different spec methods belong to different testng annotations
+> - centralizes reusable RequestSpecification objects (uri, headers, ssl, proxy)
 
 - Assemble required configurations
     ```java
@@ -295,6 +275,38 @@ private final RestClient client = RestClient.getInstance(); // invoke restClient
     public static void clearToken() {ACCESS_TOKEN.remove();}
 ```
 
+## Section 8: ResponseSpecificationFactory
+> - centralizes reusable HTTP response by defining common response validations
+> - validate protocol-level expectations (statusCode, Time, ContentType, Headers)
+
+```java
+public static ResponseSpecification successSpec_200() { // reusable ResponseSpecification objects
+        return new ResponseSpecBuilder()
+                .expectStatusCode(200)
+                .expectContentType(ContentType.JSON)
+                .expectResponseTime(lessThan(5000L))
+        .build();
+    }
+```
+```text
+Other methods: CacheHeadersSpec, CorsHeadersSpec, JsonSchemaSpec, ChunkedTransferSpec, CookieSpec, ETagSpec, KeepAliveSpec, OAuthResponseSpec, HealthCheckSpec, FileDownloadSpec, MultipartResponseSpec
+```
+
+
+## Section 9: ResponseValidator
+> - reusable validation methods for response content
+> - validate business data (jsonData, schema, cookie, size, FieldNotNull)
+
+```java
+public static void verifyHeader(Response response, String header, String expectedValue) {
+        assertThat(response.getHeader(header), equalTo(expectedValue));
+    }
+```
+
+```text
+Note: Other validation methods:
+verifyETag(), verifyCacheControl(), verifyEncoding(), verifyResponseContains(), verifyUUID(), verifyRateLimit(), verifyRedirect()
+```
 
 
 
