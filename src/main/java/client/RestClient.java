@@ -4,6 +4,7 @@ import io.restassured.RestAssured;
 import io.restassured.response.Response;
 import io.restassured.specification.RequestSpecification;
 
+import java.util.Map;
 import java.util.Objects;
 
 public final class RestClient {
@@ -38,10 +39,21 @@ public final class RestClient {
 
         return RestAssured
                 .given()
-                .spec(validate(specification))
-                .body(body)
+                    .spec(validate(specification))
+                    .body(body)
                 .when()
-                .post(endpoint);
+                    .post(endpoint);
+    }
+
+    public Response post(RequestSpecification specification, String endpoint, Map<String, String> formParams) {
+
+        return RestAssured
+                .given()
+                    .log().all()
+                    .spec(validate(specification))
+                    .formParams(formParams)
+                .when()
+                    .post(endpoint);
     }
 
     public Response put(RequestSpecification specification, String endpoint, Object body) {

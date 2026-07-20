@@ -2,8 +2,10 @@ package requestConfig;
 
 import io.restassured.RestAssured;
 import io.restassured.builder.RequestSpecBuilder;
+import static io.restassured.RestAssured.preemptive;
 
 import java.util.Objects;
+
 
 public final class BasicAuthConfig implements RequestConfig{
 
@@ -17,6 +19,6 @@ public final class BasicAuthConfig implements RequestConfig{
 
     @Override
     public void apply(RequestSpecBuilder builder) {
-        builder.setAuth(RestAssured.basic(username,password));
+        builder.setAuth(preemptive().basic(username,password));
     }
 }

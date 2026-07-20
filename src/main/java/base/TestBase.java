@@ -6,8 +6,10 @@ import factory.RequestSpecificationFactory;
 import io.restassured.RestAssured;
 import io.restassured.response.Response;
 import io.restassured.specification.RequestSpecification;
+import manager.SessionManager;
 import org.testng.Assert;
 import org.testng.annotations.BeforeSuite;
+import service.AuthService;
 
 public abstract class TestBase {
 
@@ -20,10 +22,9 @@ public abstract class TestBase {
 //    }
 
     public static void main(String[] args) {
-        requestSpecification = RequestSpecificationFactory.defaultSpec();
 
-        Response res = RestClient.getInstance().get(requestSpecification, AuthEndpoint.LOGIN);
-        System.out.println(res.statusCode());
+        new AuthService().generateAccessToken();
+        System.out.println("Token: "+SessionManager.getAccessToken());
 
     }
 }
