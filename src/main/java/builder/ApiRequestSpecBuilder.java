@@ -12,8 +12,12 @@ public final class ApiRequestSpecBuilder {
 
         private final List<RequestConfig> configurations;
 
-        public ApiRequestSpecBuilder() {
+        private ApiRequestSpecBuilder() {
             this.configurations = new ArrayList<>();
+        }
+
+        public static ApiRequestSpecBuilder spec() {
+            return new ApiRequestSpecBuilder();
         }
 
         public ApiRequestSpecBuilder add(RequestConfig configuration) {

@@ -126,7 +126,7 @@ public interface RequestConfig { void apply(RequestSpecBuilder builder); }
 ```
 
 ### 2. RequestConfigClass
-> Configures request params {BaseUri (uri, path), headers (x-for, auth)}
+> Encapsulates request params {BaseUri (uri, path), headers (x-for, auth)}
 > - Example: BaseUriConfig 
 
 - Method Overriding

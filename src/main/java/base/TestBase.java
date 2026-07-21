@@ -10,6 +10,7 @@ import manager.SessionManager;
 import org.testng.Assert;
 import org.testng.annotations.BeforeSuite;
 import service.AuthService;
+import service.UserService;
 
 public abstract class TestBase {
 
@@ -25,6 +26,10 @@ public abstract class TestBase {
 
         new AuthService().generateAccessToken();
         System.out.println("Token: "+SessionManager.getAccessToken());
+
+        Response response = new UserService().getUser();
+        System.out.println(response.getStatusCode());
+        System.out.println(response.getBody());
 
     }
 }

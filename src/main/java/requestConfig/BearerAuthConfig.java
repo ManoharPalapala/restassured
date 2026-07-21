@@ -14,6 +14,6 @@ public final class BearerAuthConfig implements RequestConfig{
 
     @Override
     public void apply(RequestSpecBuilder builder) {
-        builder.addHeader("Authorization","Bearer"+token);
+        builder.addHeader("Authorization","Bearer "+token);
     }
 }

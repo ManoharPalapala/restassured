@@ -7,5 +7,6 @@ public final class AuthEndpoint {
     }
 
     public static final String PAYPAL_TOKEN = "/v1/oauth2/token";
+    public static final String USER_INFO = "/v1/identity/oauth2/userinfo";
 
 }
